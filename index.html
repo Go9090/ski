@@ -609,6 +609,14 @@ function money(n){ return "¥"+Number(n).toLocaleString("ja-JP"); }
 function jdate(s){ const[y,m,d]=s.split("-"); return `${y}年${Number(m)}月${Number(d)}日`; }
 /* 担当者名に「様」を自動付加（入力済みの「様/さま」は二重にしない）。会社名の次の行に表示する */
 function personSama(n){ n=(n||"").trim().replace(/[ 　]*(様|さま)$/,""); return n?("<br>"+n+" 様"):""; }
+/* 請求元の姓の丸印（判子風）。設定の氏名の姓から自動生成 */
+function sealHtml(){
+  const sei=(settings.myName||"").trim().split(/[ 　]/)[0];
+  if(!sei) return "";
+  const size=sei.length<=2?52:56;
+  const fs=sei.length<=2?23:15;
+  return `<span style="position:absolute;right:0;top:-4px;width:${size}px;height:${size}px;border:3px solid #e0362c;border-radius:50%;color:#e0362c;opacity:.75;display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-family:'YuKyokasho','Hiragino Mincho ProN',serif;font-weight:600;writing-mode:vertical-rl;line-height:1">${sei}</span>`;
+}
 /* 住所の郵便番号に「〒」を自動付加し、郵便番号の後で改行する（〒入力済みでも二重にしない） */
 function zipAddr(a){
   a=(a||"").trim().replace(/^〒[ 　]*/,"");
@@ -708,10 +716,11 @@ async function buildDoc(kind){
         請求番号：${invNo}<br>発行日：${jdate(ymd(new Date()))}
       </div>
     </div>
-    <div style="text-align:right;margin:6px 0 14px;font-size:12px">
+    <div style="text-align:right;margin:6px 0 14px;font-size:12px;position:relative;padding-right:58px">
       <b style="font-size:14px">${settings.myName||"（氏名 未設定）"}</b><br>
       ${zipAddr(settings.myAddr)}<br>${[settings.myTel,settings.myEmail].filter(Boolean).join("　")}
       ${settings.invNo?"<br>登録番号："+settings.invNo:""}
+      ${sealHtml()}
     </div>
     <div style="background:#111;color:#fff;padding:12px 16px;border-radius:8px;font-size:18px;margin-bottom:14px">
       ご請求金額　<b style="font-size:24px">${money(grand)}</b>
@@ -734,7 +743,7 @@ async function buildDoc(kind){
     <div style="margin-top:16px;padding:12px;background:#f1f5f9;border-radius:8px;font-size:13px">
       <b>お振込先</b><br>${(settings.bank||"（振込先 未設定）").replace(/\n/g,"<br>")}
     </div>
-    <div style="margin-top:10px;color:#555;font-size:12px">合計本数 ${total} 本（うち撮影記録 ${photos} 本）</div>`;
+`;
   }
 
   document.getElementById("docView").innerHTML=html;
