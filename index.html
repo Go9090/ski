@@ -247,10 +247,9 @@
     <div id="docWrap" style="display:none;">
       <div class="doc-actions">
         <button class="btn primary" style="flex:2" onclick="savePdf()">📄 PDFを保存</button>
-        <button class="btn ghost" style="flex:1" onclick="printDoc()">🖨 印刷</button>
         <button class="btn ghost" style="flex:1" onclick="closeDoc()">閉じる</button>
       </div>
-      <div class="hint">「PDFを保存」はアプリが直接PDFを作るので、下部にURLや日付が入りません。プリンタで刷りたいときだけ「印刷」を使ってください。</div>
+      <div class="hint">「PDFを保存」はアプリが直接PDFを作るので、下部にURLや日付が入りません。紙に印刷したいときは、保存したPDFを「ファイル」アプリから開いて印刷してください。</div>
       <div id="docView"></div>
     </div>
   </section>
@@ -683,12 +682,19 @@ async function buildDoc(kind){
       証拠写真：全 ${total} 本中 ${photos} 本に撮影データを保管（各作業を撮影・記録しています）。
     </div>`;
   } else {
-    // 請求書番号：対象月YYMM ＋ 3桁通し番号（例 2608001）。作成のたびに通し番号を1進める。
-    const usedSeq=Number(settings.invSeq)||1;
+    // 請求書番号：対象月YYMM ＋ 3桁通し番号（例 2608001）。
+    // 同じ月の請求書は何度作り直しても同じ番号（月ごとに番号を覚えておき、初回だけ通し番号を進める）。
     const ym=to.slice(2,4)+to.slice(5,7);
+    settings.invNoByMonth=settings.invNoByMonth||{};
+    let usedSeq=settings.invNoByMonth[ym];
+    if(usedSeq==null){
+      usedSeq=Number(settings.invSeq)||1;
+      settings.invNoByMonth[ym]=usedSeq;
+      settings.invSeq=usedSeq+1;
+    }
     const invNo=ym+String(usedSeq).padStart(3,"0");
     lastDocName="請求書_"+invNo;
-    settings.invSeq=usedSeq+1; persistSettings(); fillSettings();
+    persistSettings(); fillSettings();
     // 発行履歴をGoogleにも残す（端末が壊れても番号を復元できるように・重複防止）
     try{ logInvoice({ number:invNo, seq:usedSeq, month:ym, from:from, to:to, amount:grand, worker:settings.worker||"" }); }catch(e){}
     html=`
