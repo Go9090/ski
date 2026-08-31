@@ -606,8 +606,15 @@ async function updatePeriodSummary(){
 /* ============ 帳票 ============ */
 function money(n){ return "¥"+Number(n).toLocaleString("ja-JP"); }
 function jdate(s){ const[y,m,d]=s.split("-"); return `${y}年${Number(m)}月${Number(d)}日`; }
-/* 担当者名に「様」を自動付加（入力済みの「様/さま」は二重にしない） */
-function personSama(n){ n=(n||"").trim().replace(/[ 　]*(様|さま)$/,""); return n?("　"+n+" 様"):""; }
+/* 担当者名に「様」を自動付加（入力済みの「様/さま」は二重にしない）。会社名の次の行に表示する */
+function personSama(n){ n=(n||"").trim().replace(/[ 　]*(様|さま)$/,""); return n?("<br>"+n+" 様"):""; }
+/* 住所の郵便番号に「〒」を自動付加し、郵便番号の後で改行する（〒入力済みでも二重にしない） */
+function zipAddr(a){
+  a=(a||"").trim().replace(/^〒[ 　]*/,"");
+  const m=a.match(/^(\d{3}-?\d{4})[ 　]*(.*)$/s);
+  if(!m) return a;
+  return "〒"+m[1]+(m[2]?"<br>"+m[2]:"");
+}
 
 async function buildDoc(kind){
   const {from,to}=getPeriodInputs();
@@ -651,11 +658,11 @@ async function buildDoc(kind){
     <h2 style="text-align:center;margin:0 0 4px">作 業 報 告 書</h2>
     <div style="text-align:center;color:#555;margin-bottom:16px">対象期間：${jdate(from)} 〜 ${jdate(to)}${settings.worker?"　／　担当："+settings.worker:""}</div>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-      <div><b>${settings.clName||"（先方会社名 未設定）"}</b> 御中${personSama(settings.clPerson)}<br>
-      <span style="color:#555;font-size:12px">${settings.clAddr||""}</span></div>
+      <div><b>${settings.clName||"（先方会社名 未設定）"} 御中</b>${personSama(settings.clPerson)}<br>
+      <span style="color:#555;font-size:12px">${zipAddr(settings.clAddr)}</span></div>
       <div style="text-align:right">作成日：${jdate(ymd(new Date()))}<br>
       <b>${settings.myName||"（氏名 未設定）"}</b><br>
-      <span style="color:#555;font-size:12px">${settings.myAddr||""}<br>${settings.myTel||""}　${settings.myEmail||""}</span></div>
+      <span style="color:#555;font-size:12px">${zipAddr(settings.myAddr)}<br>${[settings.myTel,settings.myEmail].filter(Boolean).join("　")}</span></div>
     </div>
     <table>
       <thead><tr><th style="text-align:left">作業日</th><th>シーズンレンタル</th><th>通常レンタル</th><th>その他</th><th>本数計</th><th>写真</th></tr></thead>
@@ -684,8 +691,8 @@ async function buildDoc(kind){
     <h2 style="text-align:center;margin:0 0 16px">請 求 書</h2>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
       <div style="max-width:60%">
-        <b style="font-size:15px">${settings.clName||"（先方会社名 未設定）"}</b> 御中${personSama(settings.clPerson)}<br>
-        <span style="color:#555;font-size:12px">${settings.clAddr||""}</span>
+        <b style="font-size:15px">${settings.clName||"（先方会社名 未設定）"} 御中</b>${personSama(settings.clPerson)}<br>
+        <span style="color:#555;font-size:12px">${zipAddr(settings.clAddr)}</span>
       </div>
       <div style="text-align:right;font-size:12px">
         請求番号：${invNo}<br>発行日：${jdate(ymd(new Date()))}
@@ -693,7 +700,7 @@ async function buildDoc(kind){
     </div>
     <div style="text-align:right;margin:6px 0 14px;font-size:12px">
       <b style="font-size:14px">${settings.myName||"（氏名 未設定）"}</b><br>
-      ${settings.myAddr||""}<br>${settings.myTel||""}　${settings.myEmail||""}
+      ${zipAddr(settings.myAddr)}<br>${[settings.myTel,settings.myEmail].filter(Boolean).join("　")}
       ${settings.invNo?"<br>登録番号："+settings.invNo:""}
     </div>
     <div style="background:#111;color:#fff;padding:12px 16px;border-radius:8px;font-size:18px;margin-bottom:14px">
