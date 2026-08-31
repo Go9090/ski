@@ -246,9 +246,11 @@
 
     <div id="docWrap" style="display:none;">
       <div class="doc-actions">
-        <button class="btn primary" style="flex:1" onclick="printDoc()">🖨 PDF保存 / 印刷</button>
+        <button class="btn primary" style="flex:2" onclick="savePdf()">📄 PDFを保存</button>
+        <button class="btn ghost" style="flex:1" onclick="printDoc()">🖨 印刷</button>
         <button class="btn ghost" style="flex:1" onclick="closeDoc()">閉じる</button>
       </div>
+      <div class="hint">「PDFを保存」はアプリが直接PDFを作るので、下部にURLや日付が入りません。プリンタで刷りたいときだけ「印刷」を使ってください。</div>
       <div id="docView"></div>
     </div>
   </section>
@@ -651,6 +653,7 @@ async function buildDoc(kind){
   const label=kind==="invoice"?"請求書":"報告書";
   const amountLine=kind==="invoice"?`\nご請求額：${money(grand)}（税込）`:"";
   if(!confirm(`【${label}を作成します】\n対象期間：${jdate(from)} 〜 ${jdate(to)}\nシーズンレンタル ${season}本 ／ 通常レンタル ${normal}本 ／ その他 ${other}本 ／ 合計 ${total}本${amountLine}\n\nこの内容でよろしいですか？`)) return;
+  lastDocName=label+"_"+from.slice(0,7);
 
   let html="";
   if(kind==="report"){
@@ -684,6 +687,7 @@ async function buildDoc(kind){
     const usedSeq=Number(settings.invSeq)||1;
     const ym=to.slice(2,4)+to.slice(5,7);
     const invNo=ym+String(usedSeq).padStart(3,"0");
+    lastDocName="請求書_"+invNo;
     settings.invSeq=usedSeq+1; persistSettings(); fillSettings();
     // 発行履歴をGoogleにも残す（端末が壊れても番号を復元できるように・重複防止）
     try{ logInvoice({ number:invNo, seq:usedSeq, month:ym, from:from, to:to, amount:grand, worker:settings.worker||"" }); }catch(e){}
@@ -735,6 +739,65 @@ function closeDoc(){ document.getElementById("docWrap").style.display="none"; }
 function printDoc(){
   document.getElementById("printArea").innerHTML=document.getElementById("docView").innerHTML;
   window.print();
+}
+
+/* ============ PDFをアプリ内で直接作成（SafariのURL・日付が入らない） ============ */
+let lastDocName="書類";
+let pdfLibsP=null;
+function loadPdfLibs(){
+  if(window.html2canvas && window.jspdf) return Promise.resolve();
+  if(pdfLibsP) return pdfLibsP;
+  const load=src=>new Promise((ok,ng)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=()=>ng(new Error("load fail: "+src)); document.head.appendChild(s); });
+  pdfLibsP=Promise.all([
+    load("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),
+    load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")
+  ]).catch(e=>{ pdfLibsP=null; throw e; });
+  return pdfLibsP;
+}
+async function savePdf(){
+  const src=document.getElementById("docView");
+  if(!src.innerHTML.trim()){ toast("先に報告書か請求書を作成してください"); return; }
+  toast("PDFを作成中…");
+  try{ await loadPdfLibs(); }
+  catch(e){ alert("PDF作成に必要な部品を読み込めませんでした。電波のある場所でもう一度お試しください。"); return; }
+  // 画面外にA4相当の幅で複製を作って撮影（スマホの画面幅のままだと細長くなるため）
+  const W=780;
+  const wrap=document.createElement("div");
+  wrap.style.cssText="position:absolute;left:-10000px;top:0;width:"+W+"px;background:#fff;padding:8px;";
+  wrap.innerHTML=src.innerHTML;
+  document.body.appendChild(wrap);
+  let canvas;
+  try{ canvas=await html2canvas(wrap,{scale:2,backgroundColor:"#ffffff"}); }
+  catch(e){ document.body.removeChild(wrap); alert("PDFの作成に失敗しました："+e.message); return; }
+  document.body.removeChild(wrap);
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+  const pw=210, ph=297, m=12;               // A4サイズと余白(mm)
+  const iw=pw-m*2;                          // 画像の幅
+  const ih=canvas.height*iw/canvas.width;   // 画像の全高
+  const pageH=ph-m*2;                       // 1ページに入る高さ
+  const img=canvas.toDataURL("image/jpeg",0.92);
+  let y=0, page=0;
+  while(y<ih-1){
+    if(page>0) pdf.addPage();
+    pdf.addImage(img,"JPEG",m,m-y,iw,ih);
+    // ページの上下余白にはみ出した部分を白で覆う
+    pdf.setFillColor(255,255,255);
+    pdf.rect(0,0,pw,m,"F");
+    pdf.rect(0,ph-m,pw,m,"F");
+    y+=pageH; page++;
+  }
+  const fname=lastDocName+".pdf";
+  // iPhoneでは共有シート（ファイルに保存・メール等）を開く。使えない環境ではダウンロード。
+  try{
+    const blob=pdf.output("blob");
+    const file=new File([blob],fname,{type:"application/pdf"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:fname});
+      return;
+    }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  pdf.save(fname);
 }
 
 /* ============ CSV / JSON ============ */
