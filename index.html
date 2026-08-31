@@ -142,11 +142,13 @@
   @keyframes ptrspin{to{transform:rotate(360deg);}}
 
   @media print{
+    /* @page margin:0 でブラウザが付けるヘッダー(日付)・フッター(URL)を消し、余白は printArea 側で確保 */
+    @page{ margin:0; }
     body{background:#fff; padding:0;}
     header,nav.tabbar,.tabbar,.doc-actions,#nav{display:none !important;}
     .wrap{padding:0;}
     .view{display:none !important;}
-    #printArea{display:block !important;}
+    #printArea{display:block !important; padding:14mm;}
     #docView{border:none; padding:0;}
   }
   #printArea{display:none;}
@@ -276,7 +278,7 @@
       <h2>先方（請求先）</h2>
       <label class="f">会社名</label><input class="f" id="s_clName" placeholder="株式会社○○">
       <label class="f">住所</label><input class="f" id="s_clAddr" placeholder="〒000-0000 ○○県…">
-      <label class="f">担当者（任意）</label><input class="f" id="s_clPerson" placeholder="○○ 様">
+      <label class="f">担当者（任意）</label><input class="f" id="s_clPerson" placeholder="例：山田（「様」は自動で付きます）">
       <button class="btn primary saveBtn" onclick="saveSettings(false)">設定を保存</button>
     </div>
     <div class="card">
@@ -604,6 +606,8 @@ async function updatePeriodSummary(){
 /* ============ 帳票 ============ */
 function money(n){ return "¥"+Number(n).toLocaleString("ja-JP"); }
 function jdate(s){ const[y,m,d]=s.split("-"); return `${y}年${Number(m)}月${Number(d)}日`; }
+/* 担当者名に「様」を自動付加（入力済みの「様/さま」は二重にしない） */
+function personSama(n){ n=(n||"").trim().replace(/[ 　]*(様|さま)$/,""); return n?("　"+n+" 様"):""; }
 
 async function buildDoc(kind){
   const {from,to}=getPeriodInputs();
@@ -647,7 +651,7 @@ async function buildDoc(kind){
     <h2 style="text-align:center;margin:0 0 4px">作 業 報 告 書</h2>
     <div style="text-align:center;color:#555;margin-bottom:16px">対象期間：${jdate(from)} 〜 ${jdate(to)}${settings.worker?"　／　担当："+settings.worker:""}</div>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-      <div><b>${settings.clName||"（先方会社名 未設定）"}</b> 御中${settings.clPerson?"　"+settings.clPerson:""}<br>
+      <div><b>${settings.clName||"（先方会社名 未設定）"}</b> 御中${personSama(settings.clPerson)}<br>
       <span style="color:#555;font-size:12px">${settings.clAddr||""}</span></div>
       <div style="text-align:right">作成日：${jdate(ymd(new Date()))}<br>
       <b>${settings.myName||"（氏名 未設定）"}</b><br>
@@ -680,7 +684,7 @@ async function buildDoc(kind){
     <h2 style="text-align:center;margin:0 0 16px">請 求 書</h2>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
       <div style="max-width:60%">
-        <b style="font-size:15px">${settings.clName||"（先方会社名 未設定）"}</b> 御中${settings.clPerson?"　"+settings.clPerson:""}<br>
+        <b style="font-size:15px">${settings.clName||"（先方会社名 未設定）"}</b> 御中${personSama(settings.clPerson)}<br>
         <span style="color:#555;font-size:12px">${settings.clAddr||""}</span>
       </div>
       <div style="text-align:right;font-size:12px">
