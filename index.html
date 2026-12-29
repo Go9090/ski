@@ -11,7 +11,7 @@
     --season:#659287; --season-d:#557a6e;
     --normal:#88BDA4; --normal-d:#6fa88d;
     --other:#B1D3B9; --other-d:#9cc2a8;
-    --other2:#D3E4B4; --other2-d:#bfd49c;
+    --other2:#D3E4B4; --other2-d:#bfd49c; --other3:#EFE6B8; --other3-d:#e0d392;
     --bg:#E6F2DD; --card:#ffffff; --card2:#F2F8EC;
     --text:#163a30; --muted:#5a7d70; --line:#B1D3B9;
     --header:#659287; --accent:#f59e0b; --danger:#dc2626;
@@ -38,13 +38,13 @@
   .bigbtn{
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     width:100%; border:none; border-radius:24px; color:#fff;
-    padding:28px 16px; font-size:22px; font-weight:800; margin-bottom:14px;
+    padding:37px 16px 19px; font-size:22px; font-weight:800; margin-bottom:14px;
     box-shadow:0 14px 30px rgba(80,120,105,.22); position:relative; cursor:pointer;
     transition:transform .06s ease, filter .1s;
   }
   .bigbtn:active{transform:scale(.98); filter:brightness(1.04);}
   .bigbtn small{font-weight:600; font-size:13px; opacity:.9; margin-top:6px;}
-  .bigbtn .cnt{position:absolute; top:14px; right:16px; font-size:14px; font-weight:700; background:rgba(0,0,0,.22); padding:5px 12px; border-radius:999px;}
+  .bigbtn .cnt{position:absolute; top:8px; right:12px; font-size:14px; line-height:17px; font-weight:700; background:rgba(0,0,0,.22); padding:4px 12px; border-radius:999px;}
   .b-season{background:linear-gradient(135deg,var(--season),var(--season-d));}
   .b-normal{background:linear-gradient(135deg,var(--normal),var(--normal-d)); color:#14342b;}
   .b-normal .cnt{background:rgba(255,255,255,.5); color:#14342b;}
@@ -52,9 +52,11 @@
   .b-other .cnt{background:rgba(255,255,255,.55); color:#14342b;}
   .b-other2{background:linear-gradient(135deg,var(--other2),var(--other2-d)); color:#14342b;}
   .b-other2 .cnt{background:rgba(255,255,255,.55); color:#14342b;}
+  .b-other3{background:linear-gradient(135deg,var(--other3),var(--other3-d)); color:#14342b;}
+  .b-other3 .cnt{background:rgba(255,255,255,.55); color:#14342b;}
   .bigbtn .bprice{font-size:15px; font-weight:800; opacity:.95; margin-left:2px;}
 
-  .stat{display:flex; gap:12px; margin:4px 0 16px;}
+  .stat{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:4px 0 16px;}
   .stat .box{flex:1; background:var(--card); border:none; border-radius:20px; padding:16px 8px; text-align:center; box-shadow:0 10px 26px rgba(80,120,105,.12);}
   .stat .box .n{font-size:26px; font-weight:800; letter-spacing:-.01em;}
   .stat .box .l{font-size:10px; color:var(--muted); margin-top:3px; letter-spacing:.06em;}
@@ -72,7 +74,7 @@
   .recent .meta .t{font-size:14px; font-weight:600;}
   .recent .meta .s{font-size:11px; color:var(--muted);}
   .tag{font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; color:#fff; flex:none;}
-  .tag.season{background:var(--season); color:#fff;} .tag.normal{background:var(--normal); color:#14342b;} .tag.other{background:var(--other); color:#14342b;} .tag.other2{background:var(--other2); color:#14342b;}
+  .tag.season{background:var(--season); color:#fff;} .tag.normal{background:var(--normal); color:#14342b;} .tag.other{background:var(--other); color:#14342b;} .tag.other2{background:var(--other2); color:#14342b;} .tag.other3{background:var(--other3); color:#14342b;}
   .del{background:none; border:none; color:var(--danger); font-size:18px; padding:4px 6px; cursor:pointer;}
 
   /* list view */
@@ -83,6 +85,9 @@
   th,td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:center;}
   th{color:var(--muted); font-weight:600; font-size:12px;}
   td.day{text-align:left;}
+  #listTableWrap{overflow-x:auto;}
+  #listTableWrap th{font-size:10.5px; white-space:nowrap; padding:8px 2px;}
+  #listTableWrap td{padding:8px 2px;}
   tfoot td{font-weight:800; border-top:2px solid var(--line); background:var(--card2);}
 
   /* forms */
@@ -92,7 +97,8 @@
     border-radius:14px; padding:13px 14px; font-size:16px; font-family:inherit;
   }
   textarea.f{min-height:64px; resize:vertical;}
-  .row2{display:flex; gap:10px;} .row2>div{flex:1;}
+  .row2{display:flex; gap:10px;} .row2>div{flex:1; min-width:0;}
+  input.f[type="date"]{-webkit-appearance:none; appearance:none; min-width:0; max-width:100%;}
   .btn{display:block; width:100%; text-align:center; border:none; border-radius:16px; padding:15px; font-size:16px; font-weight:700; color:#fff; margin-top:12px; cursor:pointer;}
   .btn.primary{background:var(--header); color:#fff; box-shadow:0 10px 24px rgba(80,120,105,.24);}
   .btn.blue{background:var(--normal); color:#14342b;}
@@ -193,6 +199,11 @@
       その他チューンナップ2 <span class="bprice" id="priceOther2Lbl"></span>
       <small>特別価格の作業に使用（2つめの単価）</small>
     </button>
+    <button class="bigbtn b-other3" onclick="capture('other3')">
+      <span class="cnt" id="homeOther3Cnt">今期 0</span>
+      その他チューンナップ3 <span class="bprice" id="priceOther3Lbl"></span>
+      <small>特別価格の作業に使用（3つめの単価）</small>
+    </button>
 
     <div class="stat">
       <div class="box"><div class="n" id="todayTotal">0</div><div class="l">今日 計</div></div>
@@ -200,6 +211,7 @@
       <div class="box"><div class="n" id="todayNormal">0</div><div class="l">通常</div></div>
       <div class="box"><div class="n" id="todayOther">0</div><div class="l">その他</div></div>
       <div class="box"><div class="n" id="todayOther2">0</div><div class="l">その他2</div></div>
+      <div class="box"><div class="n" id="todayOther3">0</div><div class="l">その他3</div></div>
     </div>
     <div id="syncStatus" style="display:none; font-size:12px; text-align:center; margin:-6px 0 14px;"></div>
 
@@ -302,6 +314,10 @@
         <div><label class="f">その他チューンナップ2 単価（円/本）</label><input class="f" type="number" id="s_priceOther2" value="2000"></div>
       </div>
       <div class="row2">
+        <div><label class="f">その他チューンナップ3 単価（円/本）</label><input class="f" type="number" id="s_priceOther3" value="1000"></div>
+        <div></div>
+      </div>
+      <div class="row2">
         <div><label class="f">消費税率(%)</label><input class="f" type="number" id="s_tax" value="10"></div>
         <div><label class="f">源泉徴収</label>
           <select class="f" id="s_whtMode" onchange="toggleWht()">
@@ -377,7 +393,7 @@ const DEF_SETTINGS = {
   worker:"",
   myName:"加藤 学", myAddr:"〒047-0261 北海道小樽市銭函1-34-29", myTel:"080-4045-7890", myEmail:"", invNo:"", bank:"北洋銀行 銭函支店 普通 1234567 カトウ マナブ",
   clName:"", clAddr:"", clPerson:"",
-  priceSeason:3000, priceNormal:3000, priceOther:3000, priceOther2:2000, cutoff:20, tax:10, whtMode:"none", wht:0, invSeq:1
+  priceSeason:3000, priceNormal:3000, priceOther:3000, priceOther2:2000, priceOther3:1000, cutoff:20, tax:10, whtMode:"none", wht:0, invSeq:1
 };
 let settings = loadSettings();
 function loadSettings(){
@@ -425,8 +441,8 @@ function allRecs(){
 }
 
 /* ============ 種別ヘルパー ============ */
-function typeLabel(t){ return t==="season"?"シーズンレンタル": t==="other"?"その他チューンナップ": t==="other2"?"その他チューンナップ2":"通常レンタル"; }
-function priceFor(t){ if(t==="other2") return Number(settings.priceOther2)||2000; return Number(t==="season"?settings.priceSeason: t==="other"?settings.priceOther : settings.priceNormal)||3000; }
+function typeLabel(t){ return t==="season"?"シーズンレンタル": t==="other"?"その他チューンナップ": t==="other2"?"その他チューンナップ2": t==="other3"?"その他チューンナップ3":"通常レンタル"; }
+function priceFor(t){ if(t==="other2") return Number(settings.priceOther2)||2000; if(t==="other3") return Number(settings.priceOther3)||1000; return Number(t==="season"?settings.priceSeason: t==="other"?settings.priceOther : settings.priceNormal)||3000; }
 
 /* ============ 撮影・登録 ============ */
 let pendingType=null;
@@ -613,8 +629,9 @@ async function updatePeriodSummary(){
   const n=recs.filter(r=>r.type==="normal").length;
   const o=recs.filter(r=>r.type==="other").length;
   const o2=recs.filter(r=>r.type==="other2").length;
+  const o3=recs.filter(r=>r.type==="other3").length;
   document.getElementById("periodSummary").innerHTML=
-    `この期間：シーズン <b>${s}</b> ／ 通常 <b>${n}</b> ／ その他 <b>${o}</b>${o2?` ／ その他2 <b>${o2}</b>`:""} ／ 合計 <b>${s+n+o+o2}</b> 本`;
+    `この期間：シーズン <b>${s}</b> ／ 通常 <b>${n}</b> ／ その他 <b>${o}</b>${o2?` ／ その他2 <b>${o2}</b>`:""}${o3?` ／ その他3 <b>${o3}</b>`:""} ／ 合計 <b>${s+n+o+o2+o3}</b> 本`;
 }
 
 /* ============ 帳票 ============ */
@@ -650,24 +667,26 @@ async function buildDoc(kind){
   const pn=Number(settings.priceNormal)||3000;
   const po=Number(settings.priceOther)||3000;
   const po2=Number(settings.priceOther2)||2000;
+  const po3=Number(settings.priceOther3)||1000;
   const season=recs.filter(r=>r.type==="season").length;
   const normal=recs.filter(r=>r.type==="normal").length;
   const other=recs.filter(r=>r.type==="other").length;
   const other2=recs.filter(r=>r.type==="other2").length;
-  const total=season+normal+other+other2;
+  const other3=recs.filter(r=>r.type==="other3").length;
+  const total=season+normal+other+other2+other3;
   const photos=recs.filter(r=>r.hasPhoto).length;
 
   // 日別集計
   const byDay={};
-  recs.forEach(r=>{ const d=ldate(r.ts); (byDay[d]=byDay[d]||{s:0,n:0,o:0,o2:0,p:0}); const k=r.type==="season"?"s":r.type==="other"?"o":r.type==="other2"?"o2":"n"; byDay[d][k]++; if(r.hasPhoto)byDay[d].p++; });
+  recs.forEach(r=>{ const d=ldate(r.ts); (byDay[d]=byDay[d]||{s:0,n:0,o:0,o2:0,o3:0,p:0}); const k=r.type==="season"?"s":r.type==="other"?"o":r.type==="other2"?"o2":r.type==="other3"?"o3":"n"; byDay[d][k]++; if(r.hasPhoto)byDay[d].p++; });
   const days=Object.keys(byDay).sort();
 
   let dayRows=days.map(d=>{
     const c=byDay[d];
-    return `<tr><td style="text-align:left">${jdate(d)}</td><td>${c.s||""}</td><td>${c.n||""}</td><td>${c.o||""}</td>${other2?`<td>${c.o2||""}</td>`:""}<td>${c.s+c.n+c.o+c.o2}</td><td>${c.p}</td></tr>`;
+    return `<tr><td style="text-align:left">${jdate(d)}</td><td>${c.s||""}</td><td>${c.n||""}</td><td>${c.o||""}</td>${other2?`<td>${c.o2||""}</td>`:""}${other3?`<td>${c.o3||""}</td>`:""}<td>${c.s+c.n+c.o+c.o2+c.o3}</td><td>${c.p}</td></tr>`;
   }).join("");
 
-  const sub=season*ps+normal*pn+other*po+other2*po2;
+  const sub=season*ps+normal*pn+other*po+other2*po2+other3*po3;
   const tax=Math.floor(sub*(Number(settings.tax)||0)/100);
   const wht=calcWht(sub);
   const grand=sub+tax-wht;
@@ -676,7 +695,7 @@ async function buildDoc(kind){
   // 作成前の確認（期間・本数・金額）
   const label=kind==="invoice"?"請求書":"報告書";
   const amountLine=kind==="invoice"?`\nご請求額：${money(grand)}（税込）`:"";
-  if(!confirm(`【${label}を作成します】\n対象期間：${jdate(from)} 〜 ${jdate(to)}\nシーズンレンタル ${season}本 ／ 通常レンタル ${normal}本 ／ その他 ${other}本${other2?` ／ その他2 ${other2}本`:""} ／ 合計 ${total}本${amountLine}\n\nこの内容でよろしいですか？`)) return;
+  if(!confirm(`【${label}を作成します】\n対象期間：${jdate(from)} 〜 ${jdate(to)}\nシーズンレンタル ${season}本 ／ 通常レンタル ${normal}本 ／ その他 ${other}本${other2?` ／ その他2 ${other2}本`:""}${other3?` ／ その他3 ${other3}本`:""} ／ 合計 ${total}本${amountLine}\n\nこの内容でよろしいですか？`)) return;
   lastDocName=label+"_"+from.slice(0,7);
 
   let html="";
@@ -692,9 +711,9 @@ async function buildDoc(kind){
       <span style="color:#555;font-size:12px">${zipAddr(settings.myAddr)}<br>${[settings.myTel,settings.myEmail].filter(Boolean).join("　")}</span></div>
     </div>
     <table>
-      <thead><tr><th style="text-align:left">作業日</th><th>シーズンレンタル</th><th>通常レンタル</th><th>その他</th>${other2?"<th>その他2</th>":""}<th>本数計</th><th>写真</th></tr></thead>
+      <thead><tr><th style="text-align:left">作業日</th><th>シーズンレンタル</th><th>通常レンタル</th><th>その他</th>${other2?"<th>その他2</th>":""}${other3?"<th>その他3</th>":""}<th>本数計</th><th>写真</th></tr></thead>
       <tbody>${dayRows}</tbody>
-      <tfoot><tr><td style="text-align:left">合計</td><td>${season}</td><td>${normal}</td><td>${other}</td>${other2?`<td>${other2}</td>`:""}<td>${total}</td><td>${photos}</td></tr></tfoot>
+      <tfoot><tr><td style="text-align:left">合計</td><td>${season}</td><td>${normal}</td><td>${other}</td>${other2?`<td>${other2}</td>`:""}${other3?`<td>${other3}</td>`:""}<td>${total}</td><td>${photos}</td></tr></tfoot>
     </table>
     <div style="margin-top:16px;padding:12px;background:#f1f5f9;border-radius:8px">
       <b>種別集計</b><br>
@@ -702,6 +721,7 @@ async function buildDoc(kind){
       通常レンタル：${normal} 本 × ${money(pn)} ＝ ${money(normal*pn)}<br>
       その他チューンナップ：${other} 本 × ${money(po)} ＝ ${money(other*po)}<br>
       ${other2?`その他チューンナップ2：${other2} 本 × ${money(po2)} ＝ ${money(other2*po2)}<br>`:""}
+      ${other3?`その他チューンナップ3：${other3} 本 × ${money(po3)} ＝ ${money(other3*po3)}<br>`:""}
       <b>合計 ${total} 本　${money(sub)}</b>
     </div>
     <div style="margin-top:10px;color:#555;font-size:12px">
@@ -753,6 +773,7 @@ async function buildDoc(kind){
         <tr><td style="text-align:left">スキー板チューンナップ（通常レンタル）</td><td>${normal}</td><td>${money(pn)}</td><td>${money(normal*pn)}</td></tr>
         ${other>0?`<tr><td style="text-align:left">スキー板チューンナップ（その他）</td><td>${other}</td><td>${money(po)}</td><td>${money(other*po)}</td></tr>`:""}
         ${other2>0?`<tr><td style="text-align:left">スキー板チューンナップ（その他2）</td><td>${other2}</td><td>${money(po2)}</td><td>${money(other2*po2)}</td></tr>`:""}
+        ${other3>0?`<tr><td style="text-align:left">スキー板チューンナップ（その他3）</td><td>${other3}</td><td>${money(po3)}</td><td>${money(other3*po3)}</td></tr>`:""}
       </tbody>
       <tfoot>
         <tr><td colspan="3" style="text-align:right">小計</td><td>${money(sub)}</td></tr>
@@ -901,7 +922,7 @@ async function syncRecord(rec){
       method:"POST", mode:"no-cors",
       headers:{"Content-Type":"text/plain;charset=utf-8"},
       body: JSON.stringify({
-        secret:SYNC_SECRET, id:rec.id, ts:rec.ts, type:(rec.type==="other2"?"other":rec.type), worker:rec.worker||settings.worker||"",
+        secret:SYNC_SECRET, id:rec.id, ts:rec.ts, type:((rec.type==="other2"||rec.type==="other3")?"other":rec.type), worker:rec.worker||settings.worker||"",
         price:rec.price, exif:rec.exif||"", locked:!!rec.locked, thumb: photo
       })
     });
@@ -1011,11 +1032,12 @@ function openRestoreChooser(records, invMax){
     </div></div>`;
   const wrap=document.createElement("div"); wrap.innerHTML=html; document.body.appendChild(wrap.firstElementChild);
 }
-// Googleには「その他2」も「その他」で入っている。単価が「その他2」の設定額と同じ物を「その他2」に戻す。
+// Googleには「その他2」「その他3」も「その他」で入っている。単価が設定額と同じ物を、それぞれに戻す。
 function restoreType(r){
   const t=r.type||"normal";
-  const p2=Number(settings.priceOther2)||2000, p1=Number(settings.priceOther)||3000;
+  const p2=Number(settings.priceOther2)||2000, p1=Number(settings.priceOther)||3000, p3=Number(settings.priceOther3)||1000;
   if(t==="other" && p2!==p1 && Number(r.price)===p2) return "other2";
+  if(t==="other" && p3!==p1 && p3!==p2 && Number(r.price)===p3) return "other3";
   return t;
 }
 async function doRestore(key){
@@ -1062,17 +1084,18 @@ async function renderList(){
   const pre=`${y}-${pad(m+1)}`;
   const recs=all.filter(r=>lmonth(r.ts)===pre);
   const byDay={};
-  recs.forEach(r=>{ const d=ldate(r.ts); (byDay[d]=byDay[d]||{s:0,n:0,o:0,o2:0}); const k=r.type==="season"?"s":r.type==="other"?"o":r.type==="other2"?"o2":"n"; byDay[d][k]++; });
+  recs.forEach(r=>{ const d=ldate(r.ts); (byDay[d]=byDay[d]||{s:0,n:0,o:0,o2:0,o3:0}); const k=r.type==="season"?"s":r.type==="other"?"o":r.type==="other2"?"o2":r.type==="other3"?"o3":"n"; byDay[d][k]++; });
   const days=Object.keys(byDay).sort();
   const wrap=document.getElementById("listTableWrap");
   if(!days.length){ wrap.innerHTML=`<div class="empty">この月の記録はありません</div>`; return; }
-  let ts=0,tn=0,to=0,to2=0;
+  let ts=0,tn=0,to=0,to2=0,to3=0;
   const has2=recs.some(r=>r.type==="other2");
-  let rows=days.map(d=>{ const o=byDay[d]; ts+=o.s; tn+=o.n; to+=o.o; to2+=o.o2; const dd=Number(d.slice(8)); return `<tr><td class="day">${m+1}/${dd}</td><td>${o.s||"—"}</td><td>${o.n||"—"}</td><td>${o.o||"—"}</td>${has2?`<td>${o.o2||"—"}</td>`:""}<td>${o.s+o.n+o.o+o.o2}</td></tr>`; }).join("");
+  const has3=recs.some(r=>r.type==="other3");
+  let rows=days.map(d=>{ const o=byDay[d]; ts+=o.s; tn+=o.n; to+=o.o; to2+=o.o2; to3+=o.o3; const dd=Number(d.slice(8)); return `<tr><td class="day">${m+1}/${dd}</td><td>${o.s||"—"}</td><td>${o.n||"—"}</td><td>${o.o||"—"}</td>${has2?`<td>${o.o2||"—"}</td>`:""}${has3?`<td>${o.o3||"—"}</td>`:""}<td>${o.s+o.n+o.o+o.o2+o.o3}</td></tr>`; }).join("");
   wrap.innerHTML=`<table>
-    <thead><tr><th style="text-align:left">日</th><th>シーズン<br>レンタル</th><th>通常<br>レンタル</th><th>その他</th>${has2?"<th>その他2</th>":""}<th>計</th></tr></thead>
+    <thead><tr><th style="text-align:left">日</th><th>シーズン<br>レンタル</th><th>通常<br>レンタル</th><th>その他</th>${has2?"<th>その他2</th>":""}${has3?"<th>その他3</th>":""}<th>計</th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><td class="day">合計</td><td>${ts}</td><td>${tn}</td><td>${to}</td>${has2?`<td>${to2}</td>`:""}<td>${ts+tn+to+to2}</td></tr></tfoot>
+    <tfoot><tr><td class="day">合計</td><td>${ts}</td><td>${tn}</td><td>${to}</td>${has2?`<td>${to2}</td>`:""}${has3?`<td>${to3}</td>`:""}<td>${ts+tn+to+to2+to3}</td></tr></tfoot>
   </table>`;
 }
 
@@ -1086,6 +1109,7 @@ async function refreshHome(){
   document.getElementById("todayNormal").textContent=td.filter(r=>r.type==="normal").length;
   document.getElementById("todayOther").textContent=td.filter(r=>r.type==="other").length;
   document.getElementById("todayOther2").textContent=td.filter(r=>r.type==="other2").length;
+  document.getElementById("todayOther3").textContent=td.filter(r=>r.type==="other3").length;
   document.getElementById("todayTotal").textContent=td.length;
 
   // ボタンに単価を表示
@@ -1093,6 +1117,7 @@ async function refreshHome(){
   document.getElementById("priceNormalLbl").textContent=money(Number(settings.priceNormal)||0);
   document.getElementById("priceOtherLbl").textContent=money(Number(settings.priceOther)||0);
   document.getElementById("priceOther2Lbl").textContent=money(Number(settings.priceOther2)||0);
+  document.getElementById("priceOther3Lbl").textContent=money(Number(settings.priceOther3)||0);
 
   const p=currentPeriod();
   const pf=ymd(p.start), pt=ymd(p.end);
@@ -1101,6 +1126,7 @@ async function refreshHome(){
   document.getElementById("homeNormalCnt").textContent="今期 "+inP.filter(r=>r.type==="normal").length;
   document.getElementById("homeOtherCnt").textContent="今期 "+inP.filter(r=>r.type==="other").length;
   document.getElementById("homeOther2Cnt").textContent="今期 "+inP.filter(r=>r.type==="other2").length;
+  document.getElementById("homeOther3Cnt").textContent="今期 "+inP.filter(r=>r.type==="other3").length;
   const wname=settings.worker?("担当: "+settings.worker+"　"):"";
   document.getElementById("periodSub").textContent=`${wname}締め期間 ${pf.replace(/-/g,"/")} 〜 ${pt.replace(/-/g,"/")}（月末締め）`;
   const wb=document.getElementById("workerBanner");
@@ -1132,7 +1158,7 @@ async function removeRec(id){
 }
 
 /* ============ 設定UI ============ */
-const SMAP=[["s_worker","worker"],["s_myName","myName"],["s_myAddr","myAddr"],["s_myTel","myTel"],["s_myEmail","myEmail"],["s_invNo","invNo"],["s_invSeq","invSeq"],["s_bank","bank"],["s_clName","clName"],["s_clAddr","clAddr"],["s_clPerson","clPerson"],["s_priceSeason","priceSeason"],["s_priceNormal","priceNormal"],["s_priceOther","priceOther"],["s_priceOther2","priceOther2"],["s_tax","tax"],["s_whtMode","whtMode"],["s_wht","wht"]];
+const SMAP=[["s_worker","worker"],["s_myName","myName"],["s_myAddr","myAddr"],["s_myTel","myTel"],["s_myEmail","myEmail"],["s_invNo","invNo"],["s_invSeq","invSeq"],["s_bank","bank"],["s_clName","clName"],["s_clAddr","clAddr"],["s_clPerson","clPerson"],["s_priceSeason","priceSeason"],["s_priceNormal","priceNormal"],["s_priceOther","priceOther"],["s_priceOther2","priceOther2"],["s_priceOther3","priceOther3"],["s_tax","tax"],["s_whtMode","whtMode"],["s_wht","wht"]];
 function fillSettings(){ SMAP.forEach(([id,k])=>{ const el=document.getElementById(id); if(el) el.value=settings[k]; }); toggleWht(); updateWorkerSaved(); }
 function updateWorkerSaved(){
   const el=document.getElementById("workerSaved"); if(!el) return;
@@ -1147,7 +1173,7 @@ let settingsDirty=false;
 function markSettingsDirty(){ settingsDirty=true; document.querySelectorAll(".saveBtn").forEach(b=>b.classList.add("blink")); }
 function clearDirty(){ settingsDirty=false; document.querySelectorAll(".saveBtn").forEach(b=>b.classList.remove("blink")); }
 function saveSettings(silent){
-  SMAP.forEach(([id,k])=>{ const el=document.getElementById(id); if(el) settings[k]= (["priceSeason","priceNormal","priceOther","priceOther2","cutoff","tax","wht","invSeq"].includes(k)? Number(el.value) : el.value); });
+  SMAP.forEach(([id,k])=>{ const el=document.getElementById(id); if(el) settings[k]= (["priceSeason","priceNormal","priceOther","priceOther2","priceOther3","cutoff","tax","wht","invSeq"].includes(k)? Number(el.value) : el.value); });
   if(!(Number(settings.invSeq)>=1)) settings.invSeq=1;
   persistSettings(); refreshHome(); updateWorkerSaved(); clearDirty();
   if(silent){ toast("設定を保存しました"); } else { alert("設定を保存しました。"); }
